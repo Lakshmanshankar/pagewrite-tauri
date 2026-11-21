@@ -1,0 +1,1 @@
+{"root":["./src/browser.ts","./src/desktop.ts","./src/index.ts","./src/interfaces.ts","./src/__tests__/browser.test.ts"],"errors":true,"version":"5.9.3"}

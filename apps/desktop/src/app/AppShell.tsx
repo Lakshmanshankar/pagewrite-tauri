@@ -1,0 +1,77 @@
+import { Button } from "@pagewrite/ui";
+import { ChevronRight } from "lucide-react";
+import * as React from "react";
+import { KeyboardShortcutsModal } from "../components/KeyboardShortcutsModal.js";
+import { ResizableSidebar } from "../components/ResizableSidebar.js";
+import { StatusBar } from "../components/StatusBar.js";
+import { DocumentTabs } from "../features/editor/DocumentTabs.js";
+import { EditorContainer } from "../features/editor/EditorContainer.js";
+import { useLayoutStore } from "../features/workspace/layout-store.js";
+import { NewDocumentModal } from "../features/workspace/NewDocumentModal.js";
+import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts.js";
+import { useWorkspace } from "../hooks/useWorkspace.js";
+
+export function AppShell() {
+  const { sidebarOpen, toggleSidebar } = useLayoutStore();
+  const { openWorkspace } = useWorkspace();
+  const [isNewDocOpen, setIsNewDocOpen] = React.useState(false);
+  const saveTriggerRef = React.useRef<(() => Promise<void>) | null>(null);
+
+  // Register global shortcuts
+  useKeyboardShortcuts({
+    onSave: () => {
+      if (saveTriggerRef.current) {
+        saveTriggerRef.current();
+      }
+    },
+    onOpenWorkspace: () => {
+      openWorkspace();
+    },
+    onNewNote: () => {
+      setIsNewDocOpen(true);
+    },
+  });
+
+  return (
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground font-sans antialiased">
+      <div className="flex flex-1 overflow-hidden">
+        {/* Resizable Sidebar */}
+        <ResizableSidebar onNewNote={() => setIsNewDocOpen(true)} />
+
+        {/* Collapsed Sidebar Toggle Button */}
+        {!sidebarOpen && (
+          <div className="border-r border-border bg-sidebar p-1">
+            <Button
+              variant="ghost"
+              size="iconSm"
+              onClick={toggleSidebar}
+              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+              title="Expand sidebar (Ctrl+B)"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+
+        {/* Main Workspace Area */}
+        <main className="flex flex-1 flex-col overflow-hidden">
+          <DocumentTabs />
+          <div className="flex-1 overflow-hidden">
+            <EditorContainer
+              onSaveTrigger={(saveFn) => {
+                saveTriggerRef.current = saveFn;
+              }}
+            />
+          </div>
+        </main>
+      </div>
+
+      {/* Persistent Status Bar */}
+      <StatusBar />
+
+      {/* Modals */}
+      <NewDocumentModal open={isNewDocOpen} onOpenChange={setIsNewDocOpen} />
+      <KeyboardShortcutsModal />
+    </div>
+  );
+}

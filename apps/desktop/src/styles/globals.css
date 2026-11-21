@@ -1,0 +1,12 @@
+@import "@pagewrite/ui/styles/globals.css";
+
+@source "../../../packages/ui/src";
+@source "../../../packages/editor/src";
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}

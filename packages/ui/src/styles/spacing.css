@@ -1,0 +1,18 @@
+:root {
+  --spacing: 4px;
+  --container-xs: 200px;
+  --container-md: 250px;
+  --container-lg: 300px;
+  --container-card: 500px;
+  --container-popover: 500px;
+  --container-sidebar-pane: 500px;
+  --container-sidebar-main: 500px;
+  --container-dialog: calc(100% - 100px);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --container-popover: 600px;
+    --container-dialog: 800px;
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "pagewrite-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.15.1",
+  "scripts": {
+    "dev": "pnpm --filter @pagewrite/desktop dev",
+    "dev:web": "pnpm --filter @pagewrite/desktop dev:web",
+    "build": "turbo run build",
+    "build:binary": "pnpm build && nix-shell -p patchelf --run 'cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml --release && bash ./scripts/patch-binary.sh apps/desktop/src-tauri/target/release/pagewrite-desktop'",
+    "build:binary:debug": "pnpm build && nix-shell -p patchelf --run 'cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml && bash ./scripts/patch-binary.sh apps/desktop/src-tauri/target/debug/pagewrite-desktop'",
+    "start:desktop": "apps/desktop/src-tauri/target/release/pagewrite-desktop",
+    "typecheck": "turbo run typecheck",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint . --write",
+    "format": "biome format .",
+    "format:fix": "biome format . --write",
+    "check": "biome check .",
+    "check:fix": "biome check . --write",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.7",
+    "turbo": "^2.4.4",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}

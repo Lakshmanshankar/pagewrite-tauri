@@ -1,0 +1,1 @@
+{"root":["./src/frontmatter.ts","./src/index.ts","./src/parser.ts","./src/serializer.ts","./src/types.ts","./src/__tests__/document.test.ts"],"version":"5.9.3"}
