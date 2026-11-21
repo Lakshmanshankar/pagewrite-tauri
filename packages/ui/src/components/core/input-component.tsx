@@ -1,7 +1,7 @@
-import { Button } from "@daffodil/ui/components/ui/button";
-import { Checkbox } from "@daffodil/ui/components/ui/checkbox";
-import { Input } from "@daffodil/ui/components/ui/input";
-import { Label } from "@daffodil/ui/components/ui/label";
+import { Button } from "@pagewrite/ui/components/ui/button";
+import { Checkbox } from "@pagewrite/ui/components/ui/checkbox";
+import { Input } from "@pagewrite/ui/components/ui/input";
+import { Label } from "@pagewrite/ui/components/ui/label";
 import { XIcon } from "lucide-react";
 
 interface TextInputWithClearProps {

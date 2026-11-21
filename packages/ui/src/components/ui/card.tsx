@@ -1,4 +1,4 @@
-import { cn } from "@daffodil/ui/lib/utils";
+import { cn } from "@pagewrite/ui/lib/utils";
 import type * as React from "react";
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {

@@ -1,5 +1,5 @@
-import { Button } from "@daffodil/ui/components/ui/button";
-import { cn } from "@daffodil/ui/lib/utils";
+import { Button } from "@pagewrite/ui/components/ui/button";
+import { cn } from "@pagewrite/ui/lib/utils";
 import { PanelLeft } from "lucide-react";
 import type * as React from "react";
 

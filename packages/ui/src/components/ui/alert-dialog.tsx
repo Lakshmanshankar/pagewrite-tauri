@@ -1,5 +1,5 @@
-import { Button } from "@daffodil/ui/components/ui/button";
-import { cn } from "@daffodil/ui/lib/utils";
+import { Button } from "@pagewrite/ui/components/ui/button";
+import { cn } from "@pagewrite/ui/lib/utils";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import type * as React from "react";
 

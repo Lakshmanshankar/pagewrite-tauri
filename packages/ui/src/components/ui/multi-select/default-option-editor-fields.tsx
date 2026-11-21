@@ -1,4 +1,4 @@
-import { Input } from "@daffodil/ui/components/ui/input";
+import { Input } from "@pagewrite/ui/components/ui/input";
 import type * as React from "react";
 import type { MultiSelectOptionDraft } from "./types";
 import { createDraftFromInput } from "./utils";

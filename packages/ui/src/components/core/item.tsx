@@ -1,5 +1,5 @@
-import { Card } from "@daffodil/ui/components/ui/card";
-import { cn } from "@daffodil/ui/lib/utils";
+import { Card } from "@pagewrite/ui/components/ui/card";
+import { cn } from "@pagewrite/ui/lib/utils";
 
 interface SettingsItemProps {
   icon: React.ReactNode;

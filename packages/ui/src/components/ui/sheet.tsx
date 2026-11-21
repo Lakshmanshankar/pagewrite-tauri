@@ -1,4 +1,4 @@
-import { cn } from "@daffodil/ui/lib/utils";
+import { cn } from "@pagewrite/ui/lib/utils";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
 

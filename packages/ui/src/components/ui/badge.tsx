@@ -1,4 +1,4 @@
-import { cn } from "@daffodil/ui/lib/utils";
+import { cn } from "@pagewrite/ui/lib/utils";
 
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";

@@ -1,4 +1,4 @@
-import { cn } from "@daffodil/ui/lib/utils";
+import { cn } from "@pagewrite/ui/lib/utils";
 import * as SeparatorPrimitive from "@radix-ui/react-separator";
 
 type SeparatorVariant = "default" | "vertical-alt";

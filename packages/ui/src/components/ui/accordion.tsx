@@ -1,4 +1,4 @@
-import { cn } from "@daffodil/ui/lib/utils";
+import { cn } from "@pagewrite/ui/lib/utils";
 import { Content, Header, Item, Root, Trigger } from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from "lucide-react";
 import type * as React from "react";

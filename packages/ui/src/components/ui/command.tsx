@@ -1,5 +1,5 @@
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@daffodil/ui/components/ui/dialog";
-import { cn } from "@daffodil/ui/lib/utils";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@pagewrite/ui/components/ui/dialog";
+import { cn } from "@pagewrite/ui/lib/utils";
 
 import { Command as CommandPrimitive } from "cmdk";
 import { SearchIcon } from "lucide-react";

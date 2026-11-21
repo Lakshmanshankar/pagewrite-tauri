@@ -6,7 +6,7 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@daffodil/ui/*": ["./src/*"]
+      "@pagewrite/ui/*": ["./src/*"]
     }
   },
   "include": ["src/**/*"]

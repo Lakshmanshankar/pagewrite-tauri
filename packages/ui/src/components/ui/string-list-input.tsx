@@ -1,6 +1,6 @@
-import { badgeVariants } from "@daffodil/ui/components/ui/badge";
-import { Input } from "@daffodil/ui/components/ui/input";
-import { cn } from "@daffodil/ui/lib/utils";
+import { badgeVariants } from "@pagewrite/ui/components/ui/badge";
+import { Input } from "@pagewrite/ui/components/ui/input";
+import { cn } from "@pagewrite/ui/lib/utils";
 import { XIcon } from "lucide-react";
 import * as React from "react";
 

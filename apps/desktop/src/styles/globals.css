@@ -1,7 +1,23 @@
 @import "@pagewrite/ui/styles/globals.css";
 
-@source "../../../packages/ui/src";
-@source "../../../packages/editor/src";
+@source "../**/*.{ts,tsx}";
+@source "../../../../packages/ui/src/**/*.{ts,tsx}";
+@source "../../../../packages/editor/src/**/*.{ts,tsx}";
+
+/* Custom Scrollbar for Emoji Picker */
+.emoji-picker-viewport::-webkit-scrollbar {
+  width: 6px;
+}
+.emoji-picker-viewport::-webkit-scrollbar-track {
+  background: transparent;
+}
+.emoji-picker-viewport::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 10px;
+}
+.emoji-picker-viewport::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
 
 body {
   margin: 0;

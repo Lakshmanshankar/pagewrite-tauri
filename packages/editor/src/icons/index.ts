@@ -1,0 +1,12 @@
+export { BlueSky } from "./BlueSky";
+export { Facebook } from "./Facebook";
+export { Figma } from "./Figma";
+export { Gemini } from "./Gemini";
+export { Github } from "./Github";
+export { Instagram } from "./Instagram";
+export { Leetcode } from "./Leetcode";
+export { LinkedIn } from "./LinkedIn";
+export { Mail } from "./Mail";
+export { Medium } from "./Medium";
+export { Reddit } from "./Reddit";
+export { Twitter_x as Twitter } from "./Twitter_x";

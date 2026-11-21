@@ -12,9 +12,11 @@
     },
     "./tailwind": "./src/tailwind-preset.ts",
     "./styles/*": "./src/styles/*",
-    "./lib/*": "./src/lib/*.ts",
+    "./lib/*": "./src/lib/*",
+    "./components/ui/*": "./src/components/ui/*.tsx",
+    "./components/core/*": "./src/components/core/*.tsx",
     "./components/*": "./src/components/*.tsx",
-    "./hooks/*": "./src/hooks/*.tsx"
+    "./hooks/*": "./src/hooks/*"
   },
   "scripts": {
     "build": "tsc",

@@ -1,6 +1,6 @@
-import { Badge, badgeVariants } from "@daffodil/ui/components/ui/badge";
-import { Button } from "@daffodil/ui/components/ui/button";
-import { Checkbox } from "@daffodil/ui/components/ui/checkbox";
+import { Badge, badgeVariants } from "@pagewrite/ui/components/ui/badge";
+import { Button } from "@pagewrite/ui/components/ui/button";
+import { Checkbox } from "@pagewrite/ui/components/ui/checkbox";
 import {
   Command,
   CommandEmpty,
@@ -8,15 +8,15 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@daffodil/ui/components/ui/command";
+} from "@pagewrite/ui/components/ui/command";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@daffodil/ui/components/ui/dropdown-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@daffodil/ui/components/ui/popover";
-import { cn } from "@daffodil/ui/lib/utils";
+} from "@pagewrite/ui/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@pagewrite/ui/components/ui/popover";
+import { cn } from "@pagewrite/ui/lib/utils";
 import { cva } from "class-variance-authority";
 import { ChevronDownIcon, MoreHorizontalIcon, PlusIcon, XIcon } from "lucide-react";
 import * as React from "react";
