@@ -2,23 +2,48 @@
 
 let
   libraries = with pkgs; [
-    gtk3
-    webkitgtk_4_1
+    gtk4
     glib
     cairo
     pango
     atk
+    at-spi2-core
     gdk-pixbuf
-    libsoup_3
     dbus
     librsvg
     libx11
+    libxcomposite
+    libxdamage
+    libxext
+    libxfixes
+    libxrandr
+    libxcb
+    libxcursor
+    libxi
+    libxtst
+    libxrender
+    libxscrnsaver
+    mesa
+    libGL
+    libgbm
+    alsa-lib
+    nspr
+    nss
+    cups
+    libxkbcommon
+    udev
+    libdrm
+    expat
+    fontconfig
+    freetype
   ];
 in
 pkgs.mkShell {
   buildInputs = with pkgs; [
     pkg-config
     patchelf
+    cmake
+    ninja
   ] ++ libraries;
 
   shellHook = ''

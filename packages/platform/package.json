@@ -18,9 +18,9 @@
   },
   "dependencies": {
     "@pagewrite/core": "workspace:*",
-    "@tauri-apps/api": "^2.2.0",
-    "@tauri-apps/plugin-dialog": "^2.2.0",
-    "@tauri-apps/plugin-fs": "^2.2.0"
+    "@tauri-apps/api": "^3.0.0-alpha.3",
+    "@tauri-apps/plugin-dialog": "^3.0.0-alpha.4",
+    "@tauri-apps/plugin-fs": "^3.0.0-alpha.3"
   },
   "devDependencies": {
     "typescript": "^5.7.3",

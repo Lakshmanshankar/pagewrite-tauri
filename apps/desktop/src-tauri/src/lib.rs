@@ -8,12 +8,23 @@ use state::AppState;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "linux")]
-    {
-        // Workaround for WebKitGTK mouse/input event desynchronization on Linux
-        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
-    }
+    let cef = {
+        let is_userns_restricted = std::fs::read_to_string("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
+            .map(|v| v.trim() == "1")
+            .unwrap_or(false);
+
+        let mut c = tauri_runtime_cef::Cef::default();
+        if is_userns_restricted || cfg!(debug_assertions) {
+            c = c.sandbox(tauri_runtime_cef::SandboxPolicy::Disabled);
+        }
+        c
+    };
+
+    #[cfg(not(target_os = "linux"))]
+    let cef = tauri_runtime_cef::Cef::default();
 
     tauri::Builder::default()
+        .runtime(cef)
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
