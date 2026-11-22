@@ -108,8 +108,8 @@ const editorAppearanceMap: Record<EditorAppearance, CSSProperties> = {
 };
 
 export function Editor({
-  appearance = "comfortable",
-  width = "comfortable",
+  appearance = "compact",
+  width = "blog",
   editable = true,
   className = "",
   placeholder = "Type something or / to list commands",

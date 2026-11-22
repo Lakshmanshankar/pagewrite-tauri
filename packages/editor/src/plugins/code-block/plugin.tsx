@@ -1,3 +1,5 @@
+import { getCodeLanguageOptions, normalizeCodeLanguage } from "@lexical/code-shiki";
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
   Command,
   CommandEmpty,
@@ -14,10 +16,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from "@pagewrite/ui/components/ui/dropdown-menu";
-
 import { ScrollArea } from "@pagewrite/ui/components/ui/scroll-area";
-import { getCodeLanguageOptions, normalizeCodeLanguage } from "@lexical/code-shiki";
-import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
   $getNearestNodeFromDOMNode,
   $getNodeByKey,

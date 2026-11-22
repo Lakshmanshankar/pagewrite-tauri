@@ -37,7 +37,7 @@
 
   --font-sans: "Inter", sans-serif;
   --font-serif: "Source Serif 4", serif;
-  --font-heading: "Cormorant Garamond", serif;
+  --font-heading: "Inter", serif;
   --font-mono: "JetBrains Mono", monospace;
   --font-family: var(--font-sans);
   --editor-font-family: var(--font-sans);

@@ -38,7 +38,9 @@
 
   /* Target Lexical text spans specifically, avoiding KaTeX spans */
   span[data-lexical-text="true"],
-  span[data-lexical-decorator="true"]:not(.editor-image):not([data-lexical-inline-math="true"]) {
+  span[data-lexical-decorator="true"]:not(.editor-image):not(
+      [data-lexical-inline-math="true"]
+    ) {
     font-family: var(--editor-font-family);
     color: var(--text-color);
     font-size: var(--text-base);
@@ -127,7 +129,12 @@
     overflow-wrap: normal;
     max-width: calc(100% - var(--gutter-width, 44px));
     box-sizing: border-box;
-    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 45%, transparent) var(--muted);
+    scrollbar-color: color-mix(
+        in oklch,
+        var(--muted-foreground) 45%,
+        transparent
+      )
+      var(--muted);
     scrollbar-width: thin;
   }
 
@@ -276,6 +283,10 @@
     @apply m-0 min-h-5 break-words;
     word-break: break-word;
     overflow-wrap: break-word;
+  }
+  th > .text-paragraph,
+  .editor-table-cell > .text-paragraph > span {
+    color: var(--text-color) !important;
   }
   td:focus-within,
   th:focus-within,
@@ -536,7 +547,8 @@ li {
   height: calc(var(--editor-h3-size) * 1.25);
 }
 
-.editor-callout > *:not(.editor-callout-icon):not(.editor-element-popover-trigger) {
+.editor-callout
+  > *:not(.editor-callout-icon):not(.editor-element-popover-trigger) {
   grid-column: 2;
 }
 
