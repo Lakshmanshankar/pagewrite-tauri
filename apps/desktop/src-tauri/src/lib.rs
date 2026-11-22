@@ -9,14 +9,29 @@ use state::AppState;
 pub fn run() {
     #[cfg(target_os = "linux")]
     let cef = {
-        let is_userns_restricted = std::fs::read_to_string("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
-            .map(|v| v.trim() == "1")
-            .unwrap_or(false);
+        let is_userns_restricted =
+            std::fs::read_to_string("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
+                .map(|v| v.trim() == "1")
+                .unwrap_or(false);
+
+        // Retain WebKitGTK DMA-BUF workaround for wry/webkit fallbacks
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
 
         let mut c = tauri_runtime_cef::Cef::default();
         if is_userns_restricted || cfg!(debug_assertions) {
             c = c.sandbox(tauri_runtime_cef::SandboxPolicy::Disabled);
         }
+
+        // Equivalent of disabling DMA-BUF / hardware GPU compositing in Chromium/CEF on Linux:
+        // Prevents mouse/keyboard input event drops, freezes, and Wayland/X11 driver desynchronization.
+        // Also disables touch-drag-drop and touch-events to prevent mouse drag from being hijacked by touch gestures.
+        c = c
+            .command_line_arg("disable-gpu", None::<String>)
+            .command_line_arg("disable-gpu-compositing", None::<String>)
+            .command_line_arg("touch-events", Some("disabled"))
+            .command_line_arg("disable-touch-drag-drop", None::<String>)
+            .allow_chromium_command_line_args(true);
+
         c
     };
 

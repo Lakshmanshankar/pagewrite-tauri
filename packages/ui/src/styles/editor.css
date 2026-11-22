@@ -13,6 +13,8 @@
 .editor-block {
   @apply border-none outline-none focus:outline-none;
   font-family: var(--editor-font-family);
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }
 
 .inline-code {
@@ -470,8 +472,8 @@ li {
 
 /* Add selection styling */
 ::selection {
-  background-color: var(--selection-color);
-  color: var(--selection-text-color);
+  background-color: var(--selection-color, #2563eb) !important;
+  color: var(--selection-text-color, #ffffff) !important;
 }
 
 .text-size-small > span {
