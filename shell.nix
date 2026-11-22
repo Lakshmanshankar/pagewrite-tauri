@@ -9,6 +9,8 @@ let
     atk
     at-spi2-core
     gdk-pixbuf
+    graphene
+    wayland
     dbus
     librsvg
     libx11
@@ -48,6 +50,6 @@ pkgs.mkShell {
 
   shellHook = ''
     export PATH="$HOME/.cargo/bin:$PATH"
-    export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath libraries}:$LD_LIBRARY_PATH"
+    export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath libraries}:$PWD/apps/desktop/src-tauri/target/debug:$PWD/apps/desktop/src-tauri/target/release:$LD_LIBRARY_PATH"
   '';
 }

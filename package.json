@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "pnpm --filter @pagewrite/desktop dev",
     "dev:web": "pnpm --filter @pagewrite/desktop dev:web",
+    "dev:desktop": "apps/desktop/src-tauri/target/debug/pagewrite-desktop",
     "build": "turbo run build",
     "build:binary": "pnpm build && nix-shell --run 'cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml --release && bash ./scripts/patch-binary.sh apps/desktop/src-tauri/target/release/pagewrite-desktop'",
     "build:binary:debug": "pnpm build && nix-shell --run 'cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml && bash ./scripts/patch-binary.sh apps/desktop/src-tauri/target/debug/pagewrite-desktop'",
