@@ -1,10 +1,3 @@
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@pagewrite/ui/components/ui/dropdown-menu";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { useLexicalEditable } from "@lexical/react/useLexicalEditable";
 import {
@@ -18,10 +11,17 @@ import {
   $moveTableColumn,
 } from "@lexical/table";
 import { calculateZoomLevel } from "@lexical/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@pagewrite/ui/components/ui/dropdown-menu";
 import { $getNearestNodeFromDOMNode, $getNodeByKey, SKIP_SCROLL_INTO_VIEW_TAG } from "lexical";
 import { ChevronDown, GripHorizontal, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TABLE_COLUMN_DEFAULT_WIDTH_PX, TABLE_COLUMN_MIN_WIDTH_PX } from "./plugin";
+import { TABLE_COLUMN_DEFAULT_WIDTH_PX, TABLE_COLUMN_MIN_WIDTH_PX, scrollTableLeft } from "./plugin";
 
 type ColumnHoverState = {
   tableKey: string;
@@ -128,7 +128,7 @@ export function TableMenuPlugin() {
 
       if (
         target.closest(
-          "[data-slot='dropdown-menu-content'], [data-radix-popper-content-wrapper], [data-table-grip-overlay='true'], [data-table-resizer='true']",
+          "[data-slot='dropdown-menu-content'], [data-radix-popper-content-wrapper], [data-table-grip-overlay='true'], [data-table-resizer='true'], [data-element-popover-overlay-trigger='true']",
         )
       ) {
         return;
@@ -556,6 +556,9 @@ export function TableMenuPlugin() {
     });
     setIsColMenuOpen(false);
     setHoveredCol(null);
+    requestAnimationFrame(() => {
+      scrollTableLeft(editor, tableKey);
+    });
   };
 
   const handleInsertRow = (tableKey: string, rowIndex: number, insertAfter: boolean) => {
