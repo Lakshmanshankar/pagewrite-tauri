@@ -4,8 +4,6 @@ import { TableNode } from "@lexical/table";
 import { useEffect } from "react";
 import { TableMenuPlugin } from "./table-menu-plugin";
 
-export * from "./table-scroll";
-
 export const TABLE_COLUMN_MIN_WIDTH_PX = 50;
 export const TABLE_COLUMN_DEFAULT_WIDTH_PX = 200;
 export const TABLE_COLUMN_MAX_WIDTH_PX = 1000;
