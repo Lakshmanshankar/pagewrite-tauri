@@ -101,6 +101,7 @@ export const ToggleText = ({
       variant="ghost"
       id={name}
       onClick={onClick}
+      onMouseDown={(e) => e.preventDefault()}
       style={{
         margin: "0px 1.5px",
       }}

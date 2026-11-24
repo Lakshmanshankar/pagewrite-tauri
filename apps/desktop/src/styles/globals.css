@@ -19,10 +19,31 @@
   background: hsl(var(--muted-foreground));
 }
 
+/* Native GTK WebKit (WebKitGTK) Smooth Scrolling & Performance Optimizations */
+html {
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   padding: 0;
   overflow-y: auto;
   user-select: text;
   -webkit-user-select: text;
+  overscroll-behavior-y: contain;
+  overscroll-behavior-x: none;
+  -webkit-overflow-scrolling: touch;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure scrollable containers use composited scrolling and boundary containment */
+.overflow-y-auto,
+.overflow-auto,
+[data-radix-scroll-area-viewport] {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: auto;
 }

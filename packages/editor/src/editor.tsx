@@ -63,10 +63,10 @@ const editorAppearanceMap: Record<EditorAppearance, CSSProperties> = {
     "--editor-line-height": "1.65",
     "--editor-paragraph-margin-y": "1.5rem",
     "--editor-br-height": "8px",
-    "--editor-h1-size": "1.85rem",
+    "--editor-h1-size": "2rem",
     "--editor-h1-mt": "2rem",
     "--editor-h1-mb": "0.5rem",
-    "--editor-h2-size": "1.5rem",
+    "--editor-h2-size": "1.75rem",
     "--editor-h2-mt": "1.75rem",
     "--editor-h2-mb": "0.375rem",
     "--editor-h3-size": "1.5rem",
@@ -108,11 +108,11 @@ const editorAppearanceMap: Record<EditorAppearance, CSSProperties> = {
 };
 
 export function Editor({
-  appearance = "comfortable",
-  width = "comfortable",
+  appearance = "compact",
+  width = "blog",
   editable = true,
   className = "",
-  placeholder = "Type something or / to list commands",
+  placeholder = "",
   initialContent,
   onChange,
 }: EditorProps) {

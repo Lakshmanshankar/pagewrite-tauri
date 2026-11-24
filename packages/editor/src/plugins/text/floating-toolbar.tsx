@@ -27,6 +27,16 @@ export const FloatMenu = ({ children, delay = SELECTION_DELAY_MS }: { children: 
     }
   }, []);
 
+  const isInteractingWithMenu = useCallback(() => {
+    if (anchorRef.current?.contains(document.activeElement)) {
+      return true;
+    }
+    const openPopover = document.querySelector(
+      '#link-editor-banner, #link-editor-popover-content, [data-slot="popover-content"], [data-slot="select-content"]',
+    );
+    return openPopover !== null;
+  }, []);
+
   const updateToolbar = useCallback(() => {
     if (!isRichTextEnabled || !editor.isEditable()) {
       clearDelayTimeout();
@@ -34,42 +44,48 @@ export const FloatMenu = ({ children, delay = SELECTION_DELAY_MS }: { children: 
       return;
     }
 
+    if (isInteractingWithMenu()) {
+      return;
+    }
+
     const selection = $getSelection();
-    if ($isRangeSelection(selection) && !selection.isCollapsed()) {
-      const anchorParent = selection.anchor.getNode()?.getParent();
+    if ($isRangeSelection(selection)) {
       const anchorNode = selection.anchor.getNode();
+      const anchorParent = anchorNode?.getParent();
       if ($isCodeNode(anchorParent) || $isCodeNode(anchorNode)) {
         clearDelayTimeout();
         setShow(false);
         return;
       }
 
-      const domSelection = window.getSelection();
-      if (domSelection && domSelection.rangeCount > 0) {
-        const domRange = domSelection.getRangeAt(0);
+      if (!selection.isCollapsed()) {
+        const domSelection = window.getSelection();
+        if (domSelection && domSelection.rangeCount > 0) {
+          const domRange = domSelection.getRangeAt(0);
 
-        const rects = domRange.getClientRects();
-        const rect = rects[0];
-        if (rect) {
-          const leftPosition = rect.left + window.scrollX - POPOVER_WIDTH * 0.2;
-          setAnchorPosition({
-            top: rect.top + window.scrollY - 50,
-            left: leftPosition,
-          });
+          const rects = domRange.getClientRects();
+          const rect = rects[0];
+          if (rect && (rect.width > 0 || rect.height > 0)) {
+            const leftPosition = rect.left + window.scrollX - POPOVER_WIDTH * 0.2;
+            setAnchorPosition({
+              top: rect.top + window.scrollY - 50,
+              left: leftPosition,
+            });
 
-          clearDelayTimeout();
-          timeoutRef.current = setTimeout(() => {
-            setShow(true);
-            timeoutRef.current = null;
-          }, delay);
-          return;
+            clearDelayTimeout();
+            timeoutRef.current = setTimeout(() => {
+              setShow(true);
+              timeoutRef.current = null;
+            }, delay);
+            return;
+          }
         }
       }
     }
 
     clearDelayTimeout();
     setShow(false);
-  }, [editor, isRichTextEnabled, delay, clearDelayTimeout]);
+  }, [editor, isRichTextEnabled, delay, clearDelayTimeout, isInteractingWithMenu]);
 
   useEffect(() => {
     return () => {
