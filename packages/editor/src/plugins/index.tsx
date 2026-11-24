@@ -14,6 +14,7 @@ import { DraggableBlockPlugin } from "./drag-and-drop-plugin";
 import { ElementPopoverPlugin } from "./element-popover/plugin";
 import { EmojiPickerPlugin } from "./emoji/emoji-picker-plugin";
 import { EmptyParagraphHintPlugin } from "./empty-paragraph-hint-plugin";
+import { GsapScrollPlugin } from "./gsap-scroll-plugin";
 import { ImagesPlugin } from "./image-node-plugin";
 import { InlineMathPlugin } from "./inline-math-plugin";
 import { MD_TRANSFORMERS } from "./markdown-plugin";
@@ -54,6 +55,7 @@ export function LexicalPlugins({ floatingAnchorElem }: { floatingAnchorElem: HTM
       <ContactFormPlugin />
       <EmojiPickerPlugin />
       <InlineMathPlugin />
+      <GsapScrollPlugin />
     </>
   );
 }

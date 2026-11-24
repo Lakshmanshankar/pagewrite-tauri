@@ -37,6 +37,7 @@
     "@types/katex": "^0.16.8",
     "@types/prismjs": "^1.26.5",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
     "katex": "^0.18.9",
     "lexical": "^0.51.0",
     "lucide-react": "^0.475.0",

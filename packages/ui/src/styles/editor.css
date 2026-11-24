@@ -343,13 +343,6 @@
   }
 }
 
-/* .editor-block a, */
-/* .editor-block a strong, */
-/* .editor-block a em, */
-/* .editor-block a strong.inline-code { */
-/*   @apply text-[var(--primary)] underline; */
-/* } */
-
 li {
   @apply my-2;
 }
@@ -458,8 +451,29 @@ li {
   border: 1px solid #4f46e5;
 }
 
-.text-link span {
-  @apply cursor-pointer decoration-2 underline underline-offset-2 decoration-sky-500 dark:decoration-blue-500 decoration-dotted;
+/* Notion-style subtle link */
+.editor-block a,
+.text-link {
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: auto;
+  transition:
+    text-decoration-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.editor-block a:hover,
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.editor-block a *,
+.text-link * {
+  cursor: pointer;
 }
 
 /* p:first-of-type::first-letter { */
@@ -818,3 +832,20 @@ li {
 .editor-expand-node[data-open="true"]:hover .editor-element-popover-trigger {
   opacity: 1;
 }
+
+/* Native GTK WebKit (WebKitGTK) Editor Performance & Smooth Scrolling */
+.editor-content {
+  contain: layout style;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.editor-content img,
+.editor-content video {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
+  max-width: 100%;
+  height: auto;
+  transform: translateZ(0);
+}
+
