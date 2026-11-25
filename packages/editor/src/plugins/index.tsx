@@ -10,6 +10,7 @@ import { CodeHighlightCustomPlugin } from "./code-highlight";
 import { ColumnPlugin } from "./column/plugin";
 import { ContactFormPlugin } from "./contact-form/plugin";
 import { ContextMenuPlugin } from "./context-menu";
+import { DebugDockPlugin } from "./debug-dock";
 import { DraggableBlockPlugin } from "./drag-and-drop-plugin";
 import { ElementPopoverPlugin } from "./element-popover/plugin";
 import { EmojiPickerPlugin } from "./emoji/emoji-picker-plugin";
@@ -56,6 +57,7 @@ export function LexicalPlugins({ floatingAnchorElem }: { floatingAnchorElem: HTM
       <EmojiPickerPlugin />
       <InlineMathPlugin />
       <GsapScrollPlugin />
+      <DebugDockPlugin />
     </>
   );
 }
