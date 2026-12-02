@@ -7,28 +7,25 @@ import { StatusBar } from "../components/StatusBar.js";
 import { DocumentTabs } from "../features/editor/DocumentTabs.js";
 import { EditorContainer } from "../features/editor/EditorContainer.js";
 import { useLayoutStore } from "../features/workspace/layout-store.js";
-import { NewDocumentModal } from "../features/workspace/NewDocumentModal.js";
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts.js";
 import { useWorkspace } from "../hooks/useWorkspace.js";
 
 export function AppShell() {
   const { sidebarOpen, toggleSidebar } = useLayoutStore();
   const { openWorkspace } = useWorkspace();
-  const [isNewDocOpen, setIsNewDocOpen] = React.useState(false);
   const saveTriggerRef = React.useRef<(() => Promise<void>) | null>(null);
+
+  const handleSave = React.useCallback(() => {
+    if (saveTriggerRef.current) {
+      void saveTriggerRef.current();
+    }
+  }, []);
 
   // Register global shortcuts
   useKeyboardShortcuts({
-    onSave: () => {
-      if (saveTriggerRef.current) {
-        saveTriggerRef.current();
-      }
-    },
+    onSave: handleSave,
     onOpenWorkspace: () => {
       openWorkspace();
-    },
-    onNewNote: () => {
-      setIsNewDocOpen(true);
     },
   });
 
@@ -36,7 +33,7 @@ export function AppShell() {
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground font-sans antialiased">
       <div className="flex flex-1 overflow-hidden">
         {/* Resizable Sidebar */}
-        <ResizableSidebar onNewNote={() => setIsNewDocOpen(true)} />
+        <ResizableSidebar />
 
         {/* Collapsed Sidebar Toggle Button */}
         {!sidebarOpen && (
@@ -55,7 +52,7 @@ export function AppShell() {
 
         {/* Main Workspace Area */}
         <main className="flex flex-1 flex-col overflow-hidden">
-          <DocumentTabs />
+          <DocumentTabs onSave={handleSave} />
           <div className="flex-1 overflow-hidden">
             <EditorContainer
               onSaveTrigger={(saveFn) => {
@@ -70,7 +67,6 @@ export function AppShell() {
       <StatusBar />
 
       {/* Modals */}
-      <NewDocumentModal open={isNewDocOpen} onOpenChange={setIsNewDocOpen} />
       <KeyboardShortcutsModal />
     </div>
   );

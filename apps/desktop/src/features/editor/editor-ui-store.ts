@@ -16,6 +16,7 @@ interface EditorUIState {
 
   openTab: (tab: { path: string; title: string }) => void;
   closeTab: (path: string) => void;
+  renameTabPath: (oldPath: string, newPath: string) => void;
   setActiveTab: (path: string) => void;
   setTabDirty: (path: string, isDirty: boolean) => void;
   setViewMode: (mode: ViewMode) => void;
@@ -26,7 +27,7 @@ interface EditorUIState {
 export const useEditorUIStore = create<EditorUIState>((set) => ({
   openTabs: [],
   activeTabPath: null,
-  viewMode: "split",
+  viewMode: "editor",
   isSaving: false,
   lastSavedAt: null,
 
@@ -54,6 +55,20 @@ export const useEditorUIStore = create<EditorUIState>((set) => ({
     }),
 
   setActiveTab: (path) => set({ activeTabPath: path }),
+
+  renameTabPath: (oldPath, newPath) =>
+    set((state) => {
+      const folderPrefix = `${oldPath}/`;
+      const remap = (p: string) => {
+        if (p === oldPath) return newPath;
+        if (p.startsWith(folderPrefix)) return `${newPath}/${p.slice(folderPrefix.length)}`;
+        return p;
+      };
+      return {
+        openTabs: state.openTabs.map((t) => ({ ...t, path: remap(t.path) })),
+        activeTabPath: state.activeTabPath ? remap(state.activeTabPath) : null,
+      };
+    }),
 
   setTabDirty: (path, isDirty) =>
     set((state) => ({

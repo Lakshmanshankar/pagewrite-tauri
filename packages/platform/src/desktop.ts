@@ -24,8 +24,16 @@ export class DesktopFileSystem implements IFileSystem {
     return invoke<void>("create_document", { path, content });
   }
 
+  async createFolder(path: string): Promise<void> {
+    return invoke<void>("create_folder", { path });
+  }
+
   async deleteFile(path: string): Promise<void> {
     return invoke<void>("delete_document", { path });
+  }
+
+  async moveEntry(sourcePath: string, targetDir: string): Promise<string> {
+    return invoke<string>("move_entry", { sourcePath, targetDir });
   }
 
   async exists(path: string): Promise<boolean> {

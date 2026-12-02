@@ -60,6 +60,7 @@ Deeply integrate local AI models to auto-link notes, synthesize themes, and run 
 
 export class BrowserFileSystem implements IFileSystem {
   private files: Map<string, { content: string; updatedAt: number; createdAt: number }> = new Map();
+  private folders: Set<string> = new Set();
 
   constructor(initialFiles: Record<string, string> = INITIAL_DOCS) {
     const now = Date.now();
@@ -94,25 +95,73 @@ export class BrowserFileSystem implements IFileSystem {
 
   async createFile(path: string, content = ""): Promise<void> {
     const norm = normalizePath(path);
-    if (this.files.has(norm)) {
+    if (this.files.has(norm) || this.folders.has(norm)) {
       throw new DocumentAlreadyExistsError(norm);
     }
     await this.writeFile(norm, content);
   }
 
+  async createFolder(path: string): Promise<void> {
+    const norm = normalizePath(path);
+    if (this.files.has(norm) || this.folders.has(norm)) {
+      throw new DocumentAlreadyExistsError(norm);
+    }
+    this.folders.add(norm);
+  }
+
   async deleteFile(path: string): Promise<void> {
     const norm = normalizePath(path);
-    if (!this.files.has(norm)) {
+    if (!this.files.has(norm) && !this.folders.has(norm)) {
       throw new DocumentNotFoundError(norm);
     }
     this.files.delete(norm);
+    this.folders.delete(norm);
+  }
+
+  async moveEntry(sourcePath: string, targetDir: string): Promise<string> {
+    const normSource = normalizePath(sourcePath);
+    const normTargetDir = normalizePath(targetDir);
+    const fileName = normSource.split("/").pop();
+    if (!fileName) {
+      throw new DocumentNotFoundError(normSource);
+    }
+    const dest = `${normTargetDir}/${fileName}`;
+    if (dest === normSource) return dest;
+
+    const existingFile = this.files.get(normSource);
+    if (existingFile) {
+      if (this.files.has(dest)) {
+        throw new DocumentAlreadyExistsError(dest);
+      }
+      this.files.delete(normSource);
+      this.files.set(dest, { ...existingFile, updatedAt: Date.now() });
+      return dest;
+    }
+
+    if (this.folders.has(normSource) || Array.from(this.files.keys()).some((k) => isPathInside(k, normSource))) {
+      this.folders.delete(normSource);
+      this.folders.add(dest);
+      const prefix = `${normSource}/`;
+      for (const [k, v] of Array.from(this.files.entries())) {
+        if (k.startsWith(prefix)) {
+          this.files.delete(k);
+          this.files.set(`${dest}/${k.slice(prefix.length)}`, { ...v, updatedAt: Date.now() });
+        }
+      }
+      return dest;
+    }
+
+    throw new DocumentNotFoundError(normSource);
   }
 
   async exists(path: string): Promise<boolean> {
     const norm = normalizePath(path);
-    if (this.files.has(norm)) return true;
+    if (this.files.has(norm) || this.folders.has(norm)) return true;
     for (const key of this.files.keys()) {
       if (isPathInside(key, norm)) return true;
+    }
+    for (const folder of this.folders) {
+      if (isPathInside(folder, norm)) return true;
     }
     return false;
   }
