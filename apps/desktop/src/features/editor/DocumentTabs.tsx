@@ -1,9 +1,10 @@
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@pagewrite/ui";
-import { Columns, Edit3, Eye, X } from "lucide-react";
+import { Columns, Edit3, Eye, Save, X } from "lucide-react";
 import { useEditorUIStore } from "./editor-ui-store.js";
 
-export function DocumentTabs() {
-  const { openTabs, activeTabPath, setActiveTab, closeTab, viewMode, setViewMode } = useEditorUIStore();
+export function DocumentTabs({ onSave }: { readonly onSave?: () => void }) {
+  const { openTabs, activeTabPath, setActiveTab, closeTab, viewMode, setViewMode, isSaving } = useEditorUIStore();
+  const activeTab = openTabs.find((t) => t.path === activeTabPath);
 
   if (openTabs.length === 0) {
     return (
@@ -45,9 +46,26 @@ export function DocumentTabs() {
         })}
       </div>
 
-      {/* View Mode Toggle */}
+      {/* Save & View Mode Toggle */}
       <div className="flex items-center space-x-1 pl-2">
         <TooltipProvider>
+          {onSave && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="iconSm"
+                  onClick={onSave}
+                  disabled={!activeTab?.isDirty || isSaving}
+                  className="h-6 w-6"
+                >
+                  <Save className="h-3 w-3" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Save Document (Ctrl+S)</TooltipContent>
+            </Tooltip>
+          )}
+
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

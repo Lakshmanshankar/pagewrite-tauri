@@ -1,25 +1,32 @@
 import { parseDocument, serializeDocument } from "@pagewrite/document";
-import { PagewriteEditor } from "@pagewrite/editor";
-import { Badge, ScrollArea } from "@pagewrite/ui";
-import { FileEdit } from "lucide-react";
+import { PagewriteEditor, SourceCodeEditor } from "@pagewrite/editor";
+import { Badge, Button, ScrollArea } from "@pagewrite/ui";
+import { FileEdit, FolderOpen } from "lucide-react";
 import * as React from "react";
 import { useDocument } from "../../hooks/useDocument.js";
+import { useWorkspace } from "../../hooks/useWorkspace.js";
 import { useEditorUIStore } from "./editor-ui-store.js";
 
 export function EditorContainer({ onSaveTrigger }: { readonly onSaveTrigger?: (saveFn: () => Promise<void>) => void }) {
   const { activeTabPath, viewMode, setTabDirty } = useEditorUIStore();
+  const { activeWorkspace, openWorkspace, isLoading: isWorkspaceLoading } = useWorkspace();
   const { content, isLoading, saveDocument } = useDocument(activeTabPath);
 
   const [currentMarkdown, setCurrentMarkdown] = React.useState<string>("");
-  const initialLoadedPath = React.useRef<string | null>(null);
+  const [hydratedPath, setHydratedPath] = React.useState<string | null>(null);
 
-  // When active tab or loaded content changes
+  // Sync loaded file content into local editor state before mounting PagewriteEditor
   React.useEffect(() => {
-    if (content !== undefined && activeTabPath !== initialLoadedPath.current) {
-      setCurrentMarkdown(content);
-      initialLoadedPath.current = activeTabPath;
+    if (!activeTabPath) {
+      setHydratedPath(null);
+      setCurrentMarkdown("");
+      return;
     }
-  }, [content, activeTabPath]);
+    if (!isLoading && content !== undefined && hydratedPath !== activeTabPath) {
+      setCurrentMarkdown(content);
+      setHydratedPath(activeTabPath);
+    }
+  }, [content, isLoading, activeTabPath, hydratedPath]);
 
   // Parse document for frontmatter and headings
   const parsed = React.useMemo(() => {
@@ -49,20 +56,33 @@ export function EditorContainer({ onSaveTrigger }: { readonly onSaveTrigger?: (s
     }
   }, [onSaveTrigger, handleSave]);
 
-  if (!activeTabPath) {
+  if (!activeWorkspace) {
     return (
       <div className="flex h-full flex-col items-center justify-center p-8 text-center text-muted-foreground">
-        <FileEdit className="mb-3 h-10 w-10 stroke-1 opacity-50" />
-        <h3 className="text-sm font-semibold">No Document Open</h3>
-        <p className="mt-1 max-w-sm text-xs">
-          Select a note from the sidebar or press <kbd className="rounded border bg-muted px-1">Ctrl+Shift+N</kbd> to
-          create a new one.
+        <FolderOpen className="mb-3 h-10 w-10 stroke-1 opacity-50" />
+        <h3 className="text-sm font-semibold text-foreground">Mount a Folder to Get Started</h3>
+        <p className="mt-1 mb-4 max-w-sm text-xs">
+          Select a folder on your computer to browse and edit your Markdown and MDX files.
         </p>
+        <Button size="sm" onClick={() => openWorkspace()} disabled={isWorkspaceLoading}>
+          <FolderOpen className="mr-1.5 h-3.5 w-3.5" />
+          Mount Folder
+        </Button>
       </div>
     );
   }
 
-  if (isLoading) {
+  if (!activeTabPath) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center p-8 text-center text-muted-foreground">
+        <FileEdit className="mb-3 h-10 w-10 stroke-1 opacity-50" />
+        <h3 className="text-sm font-semibold text-foreground">No Document Open</h3>
+        <p className="mt-1 max-w-sm text-xs">Select a .md or .mdx file from the sidebar to open it in Pagewrite.</p>
+      </div>
+    );
+  }
+
+  if (isLoading || hydratedPath !== activeTabPath) {
     return (
       <div className="flex h-full items-center justify-center p-8 text-xs text-muted-foreground">
         Loading document...
@@ -102,30 +122,17 @@ export function EditorContainer({ onSaveTrigger }: { readonly onSaveTrigger?: (s
           </div>
         )}
 
-        {/* Preview Pane */}
+        {/* Right-side Editable Shiki Code Pane */}
         {(viewMode === "preview" || viewMode === "split") && (
-          <ScrollArea className={`h-full ${viewMode === "split" ? "w-1/2" : "w-full"}`}>
-            <div className="px-8 py-6 prose dark:prose-invert max-w-none text-sm leading-relaxed">
-              {parsed.headings.length > 0 && (
-                <div className="mb-6 rounded-lg border border-border bg-muted/20 p-3 text-xs">
-                  <div className="font-semibold text-muted-foreground uppercase text-[10px] mb-2">Outline</div>
-                  <div className="space-y-1">
-                    {parsed.headings.map((h, i) => (
-                      <div
-                        key={`${h.level}-${h.text}-${i}`}
-                        className="text-muted-foreground hover:text-foreground cursor-pointer truncate"
-                        style={{ paddingLeft: `${(h.level - 1) * 12}px` }}
-                      >
-                        {h.text}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="whitespace-pre-wrap font-sans text-foreground">
-                {parsed.content || <span className="italic text-muted-foreground">Empty document</span>}
-              </div>
+          <ScrollArea className={`h-full bg-muted/10 ${viewMode === "split" ? "w-1/2" : "w-full"}`}>
+            <div className="px-8 py-6">
+              <SourceCodeEditor
+                key={`code-${activeTabPath}`}
+                value={parsed.content}
+                language={activeTabPath.endsWith(".mdx") ? "mdx" : "markdown"}
+                onChange={handleEditorChange}
+                placeholder="Write Markdown or MDX..."
+              />
             </div>
           </ScrollArea>
         )}

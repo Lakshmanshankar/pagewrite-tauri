@@ -47,52 +47,47 @@ pub fn set_active_workspace(
     Ok(config)
 }
 
-#[tauri::command]
-pub fn list_workspace_documents(
-    root_path: Option<String>,
-    state: State<'_, AppState>,
-) -> Result<Vec<FileEntry>, CommandError> {
-    let target_dir = match root_path {
-        Some(p) => state.validate_path_in_workspace(Path::new(&p))?,
-        None => {
-            let ws = state.get_workspace()?;
-            Path::new(&ws.root_path).canonicalize().map_err(|e| CommandError::Io(e))?
-        }
-    };
+const MAX_TREE_DEPTH: usize = 32;
 
-    if !target_dir.is_dir() {
-        return Err(CommandError::InvalidPath(target_dir.display().to_string()));
+fn read_dir_recursive(dir: &Path, depth: usize) -> Result<Vec<FileEntry>, CommandError> {
+    if depth >= MAX_TREE_DEPTH {
+        return Ok(Vec::new());
     }
 
     let mut entries = Vec::new();
-    let dir_entries = fs::read_dir(&target_dir).map_err(|e| CommandError::Io(e))?;
+    let dir_entries = fs::read_dir(dir).map_err(CommandError::Io)?;
 
     for entry_res in dir_entries {
-        let entry = entry_res.map_err(|e| CommandError::Io(e))?;
+        let entry = entry_res.map_err(CommandError::Io)?;
         let path = entry.path();
         let file_name = entry.file_name().to_string_lossy().to_string();
 
-        // Skip hidden files/directories like .git, .pagewrite
-        if file_name.starts_with('.') {
+        // Skip hidden files/directories (e.g. .git, .pagewrite) and node_modules
+        if file_name.starts_with('.') || file_name == "node_modules" {
             continue;
         }
 
-        let metadata = entry.metadata().map_err(|e| CommandError::Io(e))?;
+        let file_type = entry.file_type().map_err(CommandError::Io)?;
+        // Skip symlinks to prevent directory traversal / cycles
+        if file_type.is_symlink() {
+            continue;
+        }
+
+        let metadata = entry.metadata().map_err(CommandError::Io)?;
         let is_dir = metadata.is_dir();
         let extension = if is_dir {
             None
         } else {
-            path.extension().and_then(|ext| ext.to_str()).map(|s| s.to_lowercase())
+            path.extension()
+                .and_then(|ext| ext.to_str())
+                .map(|s| s.to_lowercase())
         };
 
-        // Filter to markdown/mdx or directories
+        // Filter files to markdown/mdx
         if !is_dir {
-            if let Some(ref ext) = extension {
-                if ext != "md" && ext != "mdx" && ext != "markdown" {
-                    continue;
-                }
-            } else {
-                continue;
+            match extension.as_deref() {
+                Some("md") | Some("mdx") | Some("markdown") => {}
+                _ => continue,
             }
         }
 
@@ -103,6 +98,12 @@ pub fn list_workspace_documents(
             .map(|d| d.as_millis() as i64)
             .unwrap_or(0);
 
+        let children = if is_dir {
+            Some(read_dir_recursive(&path, depth + 1)?)
+        } else {
+            None
+        };
+
         entries.push(FileEntry {
             path: path.to_string_lossy().to_string(),
             name: file_name,
@@ -110,7 +111,7 @@ pub fn list_workspace_documents(
             extension,
             size: metadata.len(),
             updated_at,
-            children: None,
+            children,
         });
     }
 
@@ -126,4 +127,26 @@ pub fn list_workspace_documents(
     });
 
     Ok(entries)
+}
+
+#[tauri::command]
+pub fn list_workspace_documents(
+    root_path: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<Vec<FileEntry>, CommandError> {
+    let target_dir = match root_path {
+        Some(p) => state.validate_path_in_workspace(Path::new(&p))?,
+        None => {
+            let ws = state.get_workspace()?;
+            Path::new(&ws.root_path)
+                .canonicalize()
+                .map_err(CommandError::Io)?
+        }
+    };
+
+    if !target_dir.is_dir() {
+        return Err(CommandError::InvalidPath(target_dir.display().to_string()));
+    }
+
+    read_dir_recursive(&target_dir, 0)
 }

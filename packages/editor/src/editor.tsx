@@ -1,15 +1,18 @@
+import { $convertFromMarkdownString } from "@lexical/markdown";
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { LexicalExtensionComposer } from "@lexical/react/LexicalExtensionComposer";
-import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
-import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { $convertFromMarkdownString, $convertToMarkdownString } from "@lexical/markdown";
+import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
+import { convertToLexical, convertToMDX } from "@pagewrite/mdx-utils";
+import type { SerializedEditorState } from "lexical";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { type EditorAppearance, type EditorWidth, editorWidthMap } from "./config/editor-width";
 import { appExtension } from "./config/extension";
 import { LexicalPlugins } from "./plugins";
+import { REHIGHLIGHT_CODE_BLOCKS_COMMAND } from "./plugins/code-highlight";
 import { EditablePlugin } from "./plugins/editable-plugin";
 import { MD_TRANSFORMERS } from "./plugins/markdown-plugin";
 
@@ -33,23 +36,53 @@ function ContentBridgePlugin({
   onChange?: (markdown: string) => void;
 }) {
   const [editor] = useLexicalComposerContext();
-  const isInitializedRef = useRef(false);
+  const isHydratingRef = useRef(false);
+  const lastEmittedRef = useRef<string | null>(null);
+  const changeSeqRef = useRef(0);
 
   useEffect(() => {
-    if (!isInitializedRef.current && initialContent !== undefined) {
-      isInitializedRef.current = true;
-      editor.update(() => {
-        $convertFromMarkdownString(initialContent, MD_TRANSFORMERS);
-      });
+    if (initialContent === undefined || initialContent === lastEmittedRef.current) {
+      return;
+    }
+
+    isHydratingRef.current = true;
+    lastEmittedRef.current = initialContent;
+    changeSeqRef.current += 1;
+    try {
+      if (initialContent.trim().length > 0) {
+        try {
+          const lexicalData = convertToLexical(initialContent);
+          const editorState = editor.parseEditorState(lexicalData as SerializedEditorState);
+          editor.setEditorState(editorState);
+          editor.dispatchCommand(REHIGHLIGHT_CODE_BLOCKS_COMMAND, undefined);
+        } catch {
+          editor.update(() => {
+            $convertFromMarkdownString(initialContent, MD_TRANSFORMERS);
+          });
+        }
+      } else {
+        editor.update(() => {
+          $convertFromMarkdownString("", MD_TRANSFORMERS);
+        });
+      }
+    } finally {
+      isHydratingRef.current = false;
     }
   }, [editor, initialContent]);
 
   return onChange ? (
     <OnChangePlugin
+      ignoreSelectionChange
+      ignoreHistoryMergeTagChange
       onChange={(editorState) => {
-        editorState.read(() => {
-          const markdown = $convertToMarkdownString(MD_TRANSFORMERS);
-          onChange(markdown);
+        if (isHydratingRef.current) return;
+        const seq = ++changeSeqRef.current;
+        const json = editorState.toJSON() as SerializedEditorState;
+        void convertToMDX(json).then((mdx) => {
+          if (seq === changeSeqRef.current && mdx !== undefined) {
+            lastEmittedRef.current = mdx;
+            onChange(mdx);
+          }
         });
       }}
     />

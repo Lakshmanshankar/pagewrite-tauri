@@ -2,7 +2,7 @@ import * as React from "react";
 import { useLayoutStore } from "../features/workspace/layout-store.js";
 import { Sidebar } from "./Sidebar.js";
 
-export function ResizableSidebar({ onNewNote }: { readonly onNewNote: () => void }) {
+export function ResizableSidebar({ onNewNote }: { readonly onNewNote?: () => void }) {
   const { sidebarOpen, sidebarWidth, setSidebarWidth } = useLayoutStore();
   const [isDragging, setIsDragging] = React.useState(false);
 

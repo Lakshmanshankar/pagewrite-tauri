@@ -56,6 +56,7 @@
 }
 
 @theme inline {
+  --font-mono: var(--font-mono);
   --app-sidebar-width: var(--app-sidebar-width);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);

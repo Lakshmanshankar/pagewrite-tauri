@@ -11,7 +11,9 @@ export interface IFileSystem {
   readFile(path: string): Promise<string>;
   writeFile(path: string, content: string): Promise<void>;
   createFile(path: string, content?: string): Promise<void>;
+  createFolder(path: string): Promise<void>;
   deleteFile(path: string): Promise<void>;
+  moveEntry(sourcePath: string, targetDir: string): Promise<string>;
   exists(path: string): Promise<boolean>;
   readDir(path: string): Promise<readonly FileEntry[]>;
   getMetadata(path: string): Promise<DocumentMetadata>;

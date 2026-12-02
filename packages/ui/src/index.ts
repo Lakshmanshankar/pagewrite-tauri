@@ -8,6 +8,7 @@ export * from "./components/scroll-area.js";
 export * from "./components/separator.js";
 export * from "./components/tabs.js";
 export * from "./components/tooltip.js";
+export * from "./components/ui/context-menu.js";
 export * from "./components/ui/select.js";
 export * from "./components/ui/text.js";
 export * from "./components/ui/typography.js";

@@ -8,56 +8,95 @@ import { useWorkspaceStore } from "./workspace-store.js";
 export function NewDocumentModal({
   open,
   onOpenChange,
+  mode = "file",
+  parentDir,
+  onCreated,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
+  readonly mode?: "file" | "folder";
+  readonly parentDir?: string;
+  readonly onCreated?: (targetDir: string) => void;
 }) {
   const [title, setTitle] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
   const { activeWorkspace } = useWorkspaceStore();
-  const { createDocument } = useDocument(null);
+  const { createDocument, createFolder } = useDocument(null);
   const { openTab } = useEditorUIStore();
+
+  React.useEffect(() => {
+    if (open) {
+      setTitle("");
+      setError(null);
+    }
+  }, [open, mode, parentDir]);
+
+  const targetDir = parentDir || activeWorkspace?.rootPath;
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !activeWorkspace) return;
+    const trimmed = title.trim();
+    if (!trimmed || !targetDir) return;
 
-    const slug = slugify(title);
-    const fileName = slug.endsWith(".md") || slug.endsWith(".mdx") ? slug : `${slug}.md`;
-    const fullPath = `${activeWorkspace.rootPath}/${fileName}`;
-    const initialContent = `# ${title.trim()}\n\nWrite your thoughts here...\n`;
+    setError(null);
 
     try {
+      if (mode === "folder") {
+        const sanitized = trimmed.replace(/[/\\]+/g, "-").replace(/^\.+$/, "");
+        if (!sanitized) {
+          setError("Please enter a valid folder name.");
+          return;
+        }
+        const fullPath = `${targetDir}/${sanitized}`;
+        await createFolder(fullPath);
+        onCreated?.(targetDir);
+        setTitle("");
+        onOpenChange(false);
+        return;
+      }
+
+      const slug = slugify(trimmed);
+      const fileName = slug.endsWith(".md") || slug.endsWith(".mdx") ? slug : `${slug}.md`;
+      const fullPath = `${targetDir}/${fileName}`;
+      const initialContent = `# ${trimmed}\n\nWrite your thoughts here...\n`;
+
       await createDocument({ path: fullPath, content: initialContent });
       openTab({ path: fullPath, title: fileName });
+      onCreated?.(targetDir);
       setTitle("");
       onOpenChange(false);
     } catch (err) {
-      console.error("Failed to create document:", err);
+      const message = err instanceof Error ? err.message : String(err);
+      setError(message || `Failed to create ${mode}`);
     }
   };
+
+  const isFolder = mode === "folder";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create New Document</DialogTitle>
+          <DialogTitle>{isFolder ? "Create New Folder" : "Create New Document"}</DialogTitle>
           <DialogDescription>
-            Enter a title for your new Markdown document in workspace: <strong>{activeWorkspace?.name}</strong>
+            {isFolder ? "Enter a name for the new folder in " : "Enter a title for your new Markdown document in "}
+            <strong>{targetDir === activeWorkspace?.rootPath ? activeWorkspace?.name : targetDir}</strong>
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleCreate} className="space-y-4 pt-2">
           <div className="space-y-2">
-            <label htmlFor="doc-title" className="text-xs font-medium text-foreground">
-              Document Title
+            <label htmlFor="entry-title" className="text-xs font-medium text-foreground">
+              {isFolder ? "Folder Name" : "Document Title"}
             </label>
             <Input
-              id="doc-title"
+              id="entry-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Project Architecture, Daily Log"
+              placeholder={isFolder ? "e.g. notes, drafts" : "e.g. Project Architecture, Daily Log"}
               autoFocus
             />
+            {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
 
           <div className="flex justify-end space-x-2 pt-2">
@@ -65,7 +104,7 @@ export function NewDocumentModal({
               Cancel
             </Button>
             <Button type="submit" disabled={!title.trim()}>
-              Create Document
+              {isFolder ? "Create Folder" : "Create Document"}
             </Button>
           </div>
         </form>

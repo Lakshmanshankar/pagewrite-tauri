@@ -6,7 +6,7 @@ import { usePlatform } from "../providers/PlatformProvider.js";
 export function useDocument(filePath: string | null) {
   const platform = usePlatform();
   const queryClient = useQueryClient();
-  const { setTabDirty, setIsSaving, setLastSavedAt, closeTab } = useEditorUIStore();
+  const { setTabDirty, setIsSaving, setLastSavedAt, closeTab, renameTabPath } = useEditorUIStore();
   const { triggerRefresh } = useWorkspaceStore();
 
   const documentQuery = useQuery({
@@ -47,6 +47,17 @@ export function useDocument(filePath: string | null) {
     },
   });
 
+  const createFolderMutation = useMutation({
+    mutationFn: async (path: string) => {
+      await platform.fs.createFolder(path);
+      return path;
+    },
+    onSuccess: () => {
+      triggerRefresh();
+      queryClient.invalidateQueries({ queryKey: ["workspace", "documents"] });
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: async (path: string) => {
       const confirmed = await platform.dialog.confirm(`Are you sure you want to delete ${path}?`, "Delete File");
@@ -63,6 +74,20 @@ export function useDocument(filePath: string | null) {
     },
   });
 
+  const moveMutation = useMutation({
+    mutationFn: async ({ sourcePath, targetDir }: { sourcePath: string; targetDir: string }) => {
+      const newPath = await platform.fs.moveEntry(sourcePath, targetDir);
+      return { sourcePath, newPath };
+    },
+    onSuccess: ({ sourcePath, newPath }) => {
+      if (sourcePath !== newPath) {
+        renameTabPath(sourcePath, newPath);
+      }
+      triggerRefresh();
+      queryClient.invalidateQueries({ queryKey: ["workspace", "documents"] });
+    },
+  });
+
   return {
     content: documentQuery.data,
     isLoading: documentQuery.isLoading,
@@ -70,6 +95,8 @@ export function useDocument(filePath: string | null) {
     saveDocument: saveMutation.mutateAsync,
     isSaving: saveMutation.isPending,
     createDocument: createMutation.mutateAsync,
+    createFolder: createFolderMutation.mutateAsync,
     deleteDocument: deleteMutation.mutateAsync,
+    moveEntry: moveMutation.mutateAsync,
   };
 }
