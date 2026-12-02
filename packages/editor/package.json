@@ -34,6 +34,7 @@
     "@pagewrite/core": "workspace:*",
     "@pagewrite/document": "workspace:*",
     "@pagewrite/mdx-utils": "workspace:*",
+    "@pagewrite/platform": "workspace:*",
     "@pagewrite/ui": "workspace:*",
     "@types/katex": "^0.16.8",
     "@types/prismjs": "^1.26.5",

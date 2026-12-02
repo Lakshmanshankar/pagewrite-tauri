@@ -39,6 +39,10 @@ export interface IFileWatcher {
   watch(path: string, callback: (event: FileWatchEvent) => void): () => void;
 }
 
+export interface IOpenerService {
+  openUrl(url: string): Promise<void>;
+}
+
 export interface IPlatformCapabilities {
   readonly isDesktop: boolean;
   readonly platformName: "desktop" | "browser";
@@ -52,4 +56,5 @@ export interface IPlatform {
   readonly workspace: IWorkspaceManager;
   readonly dialog: IDialogService;
   readonly watcher: IFileWatcher;
+  readonly opener: IOpenerService;
 }

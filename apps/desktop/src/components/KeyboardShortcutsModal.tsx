@@ -15,7 +15,7 @@ export function KeyboardShortcutsModal() {
 
   return (
     <Dialog open={isShortcutsOpen} onOpenChange={setIsShortcutsOpen}>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Keyboard Shortcuts</DialogTitle>
           <DialogDescription>Quickly navigate and manage notes in Pagewrite</DialogDescription>

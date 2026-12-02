@@ -1,6 +1,7 @@
 import { $isLinkNode, $toggleLink, LinkNode } from "@lexical/link";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { $findMatchingParent, mergeRegister } from "@lexical/utils";
+import { openExternalUrl } from "@pagewrite/platform";
 import { Button } from "@pagewrite/ui/components/ui/button";
 import { cn } from "@pagewrite/ui/lib/utils";
 import {
@@ -178,7 +179,7 @@ export function LinkPlugin() {
   const handleOpenLink = useCallback(() => {
     const cleaned = getCleanUrl(linkUrl);
     if (!cleaned) return;
-    window.open(cleaned, "_blank", "noopener,noreferrer");
+    void openExternalUrl(cleaned);
   }, [linkUrl]);
 
   const handleKeyDown = useCallback(
@@ -230,6 +231,11 @@ export function LinkPlugin() {
       if (!linkDom) return;
 
       if (!editor.isEditable()) {
+        const href = linkDom.getAttribute("href");
+        if (href) {
+          event.preventDefault();
+          void openExternalUrl(getCleanUrl(href));
+        }
         return;
       }
 
@@ -254,7 +260,7 @@ export function LinkPlugin() {
           if (event.metaKey || event.ctrlKey) {
             const url = linkNode.getURL();
             if (url) {
-              window.open(getCleanUrl(url), "_blank", "noopener,noreferrer");
+              void openExternalUrl(getCleanUrl(url));
             }
             return;
           }

@@ -38,3 +38,7 @@ export function getPlatform(): IPlatform {
   }
   return activePlatform;
 }
+
+export async function openExternalUrl(url: string): Promise<void> {
+  await getPlatform().opener.openUrl(url);
+}

@@ -9,7 +9,13 @@ import { convertToLexical, convertToMDX } from "@pagewrite/mdx-utils";
 import type { SerializedEditorState } from "lexical";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
-import { type EditorAppearance, type EditorWidth, editorWidthMap } from "./config/editor-width";
+import {
+  DEFAULT_EDITOR_WIDTH,
+  type EditorAppearance,
+  type EditorWidth,
+  editorWidthMap,
+  getEditorContentMaxWidth,
+} from "./config/editor-width";
 import { appExtension } from "./config/extension";
 import { LexicalPlugins } from "./plugins";
 import { REHIGHLIGHT_CODE_BLOCKS_COMMAND } from "./plugins/code-highlight";
@@ -142,7 +148,7 @@ const editorAppearanceMap: Record<EditorAppearance, CSSProperties> = {
 
 export function Editor({
   appearance = "compact",
-  width = "blog",
+  width = DEFAULT_EDITOR_WIDTH,
   editable = true,
   className = "",
   placeholder = "",
@@ -153,7 +159,7 @@ export function Editor({
 
   const editorStyle = {
     ...editorAppearanceMap[appearance],
-    maxWidth: editorWidthMap[width],
+    "--editor-max-width": getEditorContentMaxWidth(width),
   } as CSSProperties;
 
   const onRef = (_floatingAnchorElem: HTMLDivElement) => {
@@ -165,7 +171,7 @@ export function Editor({
   return (
     <div className={`z-0 w-full ${className ?? ""}`.trim()}>
       <div className="flex w-full items-start justify-center px-4 pb-10 pt-12 md:px-6">
-        <div className="w-full" style={editorStyle}>
+        <div className="w-full min-w-0" style={editorStyle}>
           <LexicalExtensionComposer extension={appExtension} contentEditable={null}>
             <EditablePlugin editable={editable} />
             <ContentBridgePlugin initialContent={initialContent} onChange={onChange} />
@@ -178,8 +184,8 @@ export function Editor({
                         <ContentEditable
                           className="editor-block border-none"
                           spellCheck={false}
+                          placeholder={(_isEditable: boolean) => <>''</>}
                           aria-placeholder={placeholder}
-                          placeholder={<div className="editor-placeholder">{placeholder}</div>}
                         />
                       </div>
                     </div>

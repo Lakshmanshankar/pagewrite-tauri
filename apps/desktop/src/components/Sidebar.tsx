@@ -2,9 +2,9 @@ import { Button } from "@pagewrite/ui";
 import { ChevronLeft, FilePlus2, Files, FolderPlus, Sparkles } from "lucide-react";
 import * as React from "react";
 import { useLayoutStore } from "../features/workspace/layout-store.js";
-import { useWorkspaceStore } from "../features/workspace/workspace-store.js";
 import { WorkspaceSelector } from "../features/workspace/WorkspaceSelector.js";
 import { type PendingCreate, WorkspaceTree } from "../features/workspace/WorkspaceTree.js";
+import { useWorkspaceStore } from "../features/workspace/workspace-store.js";
 
 export function Sidebar({ onNewNote }: { readonly onNewNote?: () => void }) {
   const { toggleSidebar } = useLayoutStore();

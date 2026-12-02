@@ -178,6 +178,9 @@ importers:
       '@pagewrite/mdx-utils':
         specifier: workspace:*
         version: link:../mdx-utils
+      '@pagewrite/platform':
+        specifier: workspace:*
+        version: link:../platform
       '@pagewrite/ui':
         specifier: workspace:*
         version: link:../ui
@@ -291,6 +294,9 @@ importers:
       '@tauri-apps/plugin-fs':
         specifier: ^2.2.0
         version: 2.7.1
+      '@tauri-apps/plugin-opener':
+        specifier: ^2.2.0
+        version: 2.7.3
     devDependencies:
       typescript:
         specifier: ^5.7.3
