@@ -3,7 +3,8 @@
 }
 
 .editor-placeholder {
-  @apply absolute top-0 left-0.5 -z-10 text-gray-500;
+  @apply absolute top-0 left-0 right-0 mx-auto -z-10 text-gray-500 pointer-events-none px-0.5;
+  max-width: var(--editor-max-width, 680px);
 }
 
 .editor-container {
@@ -318,7 +319,7 @@
   }
 
   .editor-table-scrollable-wrapper {
-    @apply my-4 max-w-full overflow-x-auto;
+    @apply my-4 mx-auto w-fit max-w-full overflow-x-auto;
     scrollbar-color: var(--muted-foreground) var(--background);
     scrollbar-width: thin;
   }
@@ -831,6 +832,12 @@ li {
 
 .editor-expand-node[data-open="true"]:hover .editor-element-popover-trigger {
   opacity: 1;
+}
+
+.editor-block > :not(.editor-table-scrollable-wrapper, table) {
+  width: 100%;
+  max-width: var(--editor-max-width, 680px);
+  margin-inline: auto;
 }
 
 /* Native GTK WebKit (WebKitGTK) Editor Performance & Smooth Scrolling */

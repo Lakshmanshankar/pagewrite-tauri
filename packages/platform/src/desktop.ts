@@ -1,11 +1,13 @@
 import type { DocumentMetadata, FileEntry, WorkspaceConfig } from "@pagewrite/core";
 import { invoke } from "@tauri-apps/api/core";
 import { confirm as tauriConfirm, open as tauriOpen, save as tauriSave } from "@tauri-apps/plugin-dialog";
+import { openUrl as tauriOpenUrl } from "@tauri-apps/plugin-opener";
 import type {
   FileWatchEvent,
   IDialogService,
   IFileSystem,
   IFileWatcher,
+  IOpenerService,
   IPlatform,
   IPlatformCapabilities,
   IWorkspaceManager,
@@ -117,6 +119,12 @@ export class DesktopFileWatcher implements IFileWatcher {
   }
 }
 
+export class DesktopOpenerService implements IOpenerService {
+  async openUrl(url: string): Promise<void> {
+    await tauriOpenUrl(url);
+  }
+}
+
 export function createDesktopPlatform(): IPlatform {
   const capabilities: IPlatformCapabilities = {
     isDesktop: true,
@@ -131,5 +139,6 @@ export function createDesktopPlatform(): IPlatform {
     workspace: new DesktopWorkspaceManager(),
     dialog: new DesktopDialogService(),
     watcher: new DesktopFileWatcher(),
+    opener: new DesktopOpenerService(),
   };
 }

@@ -12,6 +12,7 @@ import type {
   IDialogService,
   IFileSystem,
   IFileWatcher,
+  IOpenerService,
   IPlatform,
   IPlatformCapabilities,
   IWorkspaceManager,
@@ -304,11 +305,18 @@ export class BrowserFileWatcher implements IFileWatcher {
   }
 }
 
+export class BrowserOpenerService implements IOpenerService {
+  async openUrl(url: string): Promise<void> {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}
+
 export function createBrowserPlatform(): IPlatform {
   const fs = new BrowserFileSystem();
   const workspace = new BrowserWorkspaceManager(fs);
   const dialog = new BrowserDialogService();
   const watcher = new BrowserFileWatcher();
+  const opener = new BrowserOpenerService();
 
   const capabilities: IPlatformCapabilities = {
     isDesktop: false,
@@ -323,5 +331,6 @@ export function createBrowserPlatform(): IPlatform {
     workspace,
     dialog,
     watcher,
+    opener,
   };
 }

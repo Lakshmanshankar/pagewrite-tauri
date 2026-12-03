@@ -3,10 +3,12 @@ import { ChevronRight } from "lucide-react";
 import * as React from "react";
 import { KeyboardShortcutsModal } from "../components/KeyboardShortcutsModal.js";
 import { ResizableSidebar } from "../components/ResizableSidebar.js";
-import { StatusBar } from "../components/StatusBar.js";
+import { SettingsModal } from "../components/SettingsModal.js";
+import { TitleBar } from "../components/TitleBar.js";
 import { DocumentTabs } from "../features/editor/DocumentTabs.js";
 import { EditorContainer } from "../features/editor/EditorContainer.js";
 import { useLayoutStore } from "../features/workspace/layout-store.js";
+import { NewDocumentModal } from "../features/workspace/NewDocumentModal.js";
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts.js";
 import { useWorkspace } from "../hooks/useWorkspace.js";
 
@@ -14,7 +16,7 @@ export function AppShell() {
   const { sidebarOpen, toggleSidebar } = useLayoutStore();
   const { openWorkspace } = useWorkspace();
   const saveTriggerRef = React.useRef<(() => Promise<void>) | null>(null);
-
+  const [isNewDocOpen, setIsNewDocOpen] = React.useState<boolean>(false);
   const handleSave = React.useCallback(() => {
     if (saveTriggerRef.current) {
       void saveTriggerRef.current();
@@ -31,6 +33,9 @@ export function AppShell() {
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground font-sans antialiased">
+      {/* Custom App Header */}
+      <TitleBar />
+
       <div className="flex flex-1 overflow-hidden">
         {/* Resizable Sidebar */}
         <ResizableSidebar />
@@ -63,10 +68,8 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Persistent Status Bar */}
-      <StatusBar />
-
-      {/* Modals */}
+      <NewDocumentModal open={isNewDocOpen} onOpenChange={setIsNewDocOpen} />
+      <SettingsModal />
       <KeyboardShortcutsModal />
     </div>
   );

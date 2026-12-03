@@ -1,3 +1,5 @@
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { DraggableBlockPlugin_EXPERIMENTAL } from "@lexical/react/LexicalDraggableBlockPlugin";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -5,8 +7,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@pagewrite/ui/components/ui/dropdown-menu";
-import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { DraggableBlockPlugin_EXPERIMENTAL } from "@lexical/react/LexicalDraggableBlockPlugin";
 import { $getNearestNodeFromDOMNode } from "lexical";
 import { Copy, GripVerticalIcon, Scissors, Trash2 } from "lucide-react";
 import { type JSX, useEffect, useRef, useState } from "react";
@@ -30,6 +30,7 @@ export function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement |
   const menuRef = useRef<HTMLDivElement>(null);
   const targetLineRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
+  const activeElementRef = useRef<HTMLElement | null>(null);
   const [activeElement, setActiveElement] = useState<HTMLElement | null>(null);
   const [isTableNode, setIsTableNode] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -64,16 +65,64 @@ export function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement |
       isDraggingRef.current = false;
     };
 
+    const handleDragStart = (e: DragEvent) => {
+      const target = e.target as Node | null;
+      const dragWrapper = menuElem.parentElement;
+      const draggedElem = activeElementRef.current;
+      if (!e.dataTransfer || !draggedElem || !anchorElem || !target) return;
+      if (target !== dragWrapper && !dragWrapper?.contains(target)) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      if (dpr <= 1) return;
+
+      const rect = draggedElem.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "fixed";
+      wrapper.style.top = `${Math.max(0, rect.top)}px`;
+      wrapper.style.left = `${Math.max(0, rect.left)}px`;
+      wrapper.style.width = `${rect.width / dpr}px`;
+      wrapper.style.height = `${rect.height / dpr}px`;
+      wrapper.style.overflow = "hidden";
+      wrapper.style.pointerEvents = "none";
+      wrapper.style.zIndex = "99999";
+
+      const scaleBox = document.createElement("div");
+      scaleBox.className = "editor-block";
+      scaleBox.style.width = `${rect.width}px`;
+      scaleBox.style.height = `${rect.height}px`;
+      scaleBox.style.transform = `scale(${1 / dpr})`;
+      scaleBox.style.transformOrigin = "top left";
+
+      const clone = draggedElem.cloneNode(true) as HTMLElement;
+      clone.style.margin = "0";
+      clone.style.width = `${rect.width}px`;
+      clone.style.maxWidth = "none";
+      clone.style.transform = "none";
+
+      scaleBox.appendChild(clone);
+      wrapper.appendChild(scaleBox);
+      anchorElem.appendChild(wrapper);
+
+      e.dataTransfer.setDragImage(wrapper, 0, 0);
+      setTimeout(() => {
+        wrapper.remove();
+      }, 0);
+    };
+
     menuElem.addEventListener("mousedown", handleMouseDown);
     document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("dragstart", handleDragStart);
     document.addEventListener("dragend", handleDragEnd);
 
     return () => {
       menuElem.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("dragstart", handleDragStart);
       document.removeEventListener("dragend", handleDragEnd);
     };
-  }, []);
+  }, [anchorElem]);
 
   const [frozenMenu, setFrozenMenu] = useState<{ top: number; left: number } | null>(null);
 
@@ -128,8 +177,6 @@ export function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement |
     setMenuOpen(false);
   };
 
-
-
   const handleGripClick = (e: React.MouseEvent) => {
     if (isDraggingRef.current) {
       e.preventDefault();
@@ -150,6 +197,7 @@ export function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement |
         targetLineRef={targetLineRef as React.RefObject<HTMLDivElement>}
         onElementChanged={(element) => {
           if (!menuOpenRef.current) {
+            activeElementRef.current = element;
             setActiveElement(element);
 
             // Dynamically position the handle to follow block indentation
@@ -191,7 +239,8 @@ export function DraggableBlockPlugin({ anchorElem }: { anchorElem: HTMLElement |
         targetLineComponent={
           <div
             ref={targetLineRef}
-            className="bg-blue-400 dark:bg-blue-600 pointer-events-none absolute top-0 left-0 h-1 opacity-0 will-change-transform"
+            className="bg-blue-400 dark:bg-blue-600 pointer-events-none absolute top-0 left-0 right-0 mx-auto h-1 opacity-0 will-change-transform"
+            style={{ maxWidth: "var(--editor-max-width, 680px)" }}
           />
         }
         isOnMenu={isOnMenu}

@@ -1,16 +1,18 @@
-export type EditorWidth = "blog" | "comfortable" | "docs";
+export type EditorWidthPreset = "blog" | "comfortable" | "docs";
+export type EditorWidth = EditorWidthPreset | (string & {});
 export type EditorAppearance = "compact" | "regular" | "comfortable";
 
-export const editorWidthMap: Record<EditorWidth, string> = {
+export const editorWidthMap: Record<EditorWidthPreset, string> = {
   blog: "680px",
   comfortable: "720px",
   docs: "800px",
 };
 
-export const DEFAULT_EDITOR_WIDTH: EditorWidth = "comfortable";
+export const DEFAULT_EDITOR_WIDTH: EditorWidthPreset = "docs";
 
 export const getEditorContentMaxWidth = (width?: EditorWidth): string => {
-  return (width && editorWidthMap[width]) || editorWidthMap[DEFAULT_EDITOR_WIDTH];
+  if (!width) return editorWidthMap[DEFAULT_EDITOR_WIDTH];
+  return width in editorWidthMap ? editorWidthMap[width as EditorWidthPreset] : width;
 };
 
 export const getEditorContentMaxWidthNumber = (width?: EditorWidth): number => {
