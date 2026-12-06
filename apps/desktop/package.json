@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tauri dev",
+    "dev": "DUCKDB_LIB_DIR=\"${DUCKDB_LIB_DIR:-$HOME/.local/lib/duckdb}\" DUCKDB_INCLUDE_DIR=\"${DUCKDB_INCLUDE_DIR:-$HOME/.local/lib/duckdb}\" LD_LIBRARY_PATH=\"${DUCKDB_LIB_DIR:-$HOME/.local/lib/duckdb}:${LD_LIBRARY_PATH:-}\" tauri dev",
     "dev:vite": "vite",
     "dev:web": "vite",
     "build": "tsc --noEmit && vite build",

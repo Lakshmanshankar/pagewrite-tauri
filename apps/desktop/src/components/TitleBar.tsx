@@ -1,9 +1,9 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Copy, Minus, Settings, Square, X } from "lucide-react";
+import { Copy, Database, FileSpreadsheet, FileText, Minus, Settings, Square, X } from "lucide-react";
 import * as React from "react";
 import pagewriteLogo from "../assets/pagewrite.svg";
 import pagewriteDarkLogo from "../assets/pagewrite-dark.svg";
-import { useLayoutStore } from "../features/workspace/layout-store.js";
+import { type AppBoard, useLayoutStore } from "../features/workspace/layout-store.js";
 import { usePlatform } from "../providers/PlatformProvider.js";
 
 /**
@@ -12,7 +12,7 @@ import { usePlatform } from "../providers/PlatformProvider.js";
  */
 export function TitleBar() {
   const { capabilities } = usePlatform();
-  const { setIsSettingsOpen } = useLayoutStore();
+  const { activeBoard, setActiveBoard, setIsSettingsOpen } = useLayoutStore();
   const [isMaximized, setIsMaximized] = React.useState(false);
 
   React.useEffect(() => {
@@ -86,6 +86,38 @@ export function TitleBar() {
           alt="Pagewrite"
           className="pointer-events-none hidden h-5 w-auto dark:block"
         />
+
+        {/* Board Switcher */}
+        <nav
+          aria-label="Workspace mode"
+          className="ml-4 flex items-center rounded-md border border-border bg-muted/40 p-0.5"
+        >
+          {(
+            [
+              { id: "notes", label: "Notes", icon: FileText },
+              { id: "csv", label: "CSV Board", icon: FileSpreadsheet },
+              { id: "sql", label: "SQL Board", icon: Database },
+            ] as const satisfies readonly { id: AppBoard; label: string; icon: typeof FileText }[]
+          ).map((item) => {
+            const Icon = item.icon;
+            const isActive = activeBoard === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveBoard(item.id)}
+                className={`flex items-center gap-1.5 rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                  isActive
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-3 w-3" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
       {/* Settings & Custom Window Controls */}

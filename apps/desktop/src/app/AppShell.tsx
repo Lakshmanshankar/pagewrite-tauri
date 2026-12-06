@@ -5,15 +5,17 @@ import { KeyboardShortcutsModal } from "../components/KeyboardShortcutsModal.js"
 import { ResizableSidebar } from "../components/ResizableSidebar.js";
 import { SettingsModal } from "../components/SettingsModal.js";
 import { TitleBar } from "../components/TitleBar.js";
+import { CsvBoard } from "../features/csv-viewer/components/CsvBoard.js";
 import { DocumentTabs } from "../features/editor/DocumentTabs.js";
 import { EditorContainer } from "../features/editor/EditorContainer.js";
+import { SqlBoard } from "../features/sql-workspace/components/SqlBoard.js";
 import { useLayoutStore } from "../features/workspace/layout-store.js";
 import { NewDocumentModal } from "../features/workspace/NewDocumentModal.js";
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts.js";
 import { useWorkspace } from "../hooks/useWorkspace.js";
 
 export function AppShell() {
-  const { sidebarOpen, toggleSidebar } = useLayoutStore();
+  const { activeBoard, sidebarOpen, toggleSidebar } = useLayoutStore();
   const { openWorkspace } = useWorkspace();
   const saveTriggerRef = React.useRef<(() => Promise<void>) | null>(null);
   const [isNewDocOpen, setIsNewDocOpen] = React.useState<boolean>(false);
@@ -57,14 +59,22 @@ export function AppShell() {
 
         {/* Main Workspace Area */}
         <main className="flex flex-1 flex-col overflow-hidden">
-          <DocumentTabs onSave={handleSave} />
-          <div className="flex-1 overflow-hidden">
-            <EditorContainer
-              onSaveTrigger={(saveFn) => {
-                saveTriggerRef.current = saveFn;
-              }}
-            />
-          </div>
+          {activeBoard === "csv" ? (
+            <CsvBoard />
+          ) : activeBoard === "sql" ? (
+            <SqlBoard />
+          ) : (
+            <>
+              <DocumentTabs onSave={handleSave} />
+              <div className="flex-1 overflow-hidden">
+                <EditorContainer
+                  onSaveTrigger={(saveFn) => {
+                    saveTriggerRef.current = saveFn;
+                  }}
+                />
+              </div>
+            </>
+          )}
         </main>
       </div>
 
