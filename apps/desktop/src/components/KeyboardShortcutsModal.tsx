@@ -7,6 +7,9 @@ const SHORTCUTS = [
   { key: "Ctrl / ⌘ + Shift + N", description: "Create new document" },
   { key: "Ctrl / ⌘ + B", description: "Toggle sidebar" },
   { key: "Ctrl / ⌘ + W", description: "Close active tab" },
+  { key: "Ctrl / ⌘ + K", description: "Open command palette" },
+  { key: "Alt + A", description: "Add flashcard" },
+  { key: "Alt + R", description: "Run flashcards" },
   { key: "Ctrl / ⌘ + /", description: "Show keyboard shortcuts" },
 ];
 

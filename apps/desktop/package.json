@@ -18,6 +18,7 @@
     "@pagewrite/editor": "workspace:*",
     "@pagewrite/platform": "workspace:*",
     "@pagewrite/ui": "workspace:*",
+    "@tanstack/react-hotkeys": "^0.33.0",
     "@tanstack/react-query": "^5.66.0",
     "@tauri-apps/api": "^2.2.0",
     "@tauri-apps/plugin-dialog": "^2.2.0",

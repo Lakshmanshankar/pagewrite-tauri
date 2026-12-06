@@ -5,6 +5,8 @@ import { FileEdit, FolderOpen } from "lucide-react";
 import * as React from "react";
 import { useDocument } from "../../hooks/useDocument.js";
 import { useWorkspace } from "../../hooks/useWorkspace.js";
+import { getFlashcardsDir, normalizeList } from "../flashcards/flashcardStorage.js";
+import { useFlashcardStore } from "../flashcards/flashcardStore.js";
 import { useEditorUIStore } from "./editor-ui-store.js";
 
 export function EditorContainer({ onSaveTrigger }: { readonly onSaveTrigger?: (saveFn: () => Promise<void>) => void }) {
@@ -28,26 +30,51 @@ export function EditorContainer({ onSaveTrigger }: { readonly onSaveTrigger?: (s
     }
   }, [content, isLoading, activeTabPath, hydratedPath]);
 
-  // Parse document for frontmatter and headings
+  const isJsonFile = Boolean(activeTabPath?.toLowerCase().endsWith(".json"));
+
+  // Parse document for frontmatter and headings (markdown/mdx only)
   const parsed = React.useMemo(() => {
+    if (isJsonFile) {
+      return { frontmatter: {}, content: currentMarkdown || "", hasFrontmatter: false };
+    }
     return parseDocument(currentMarkdown || "");
-  }, [currentMarkdown]);
+  }, [currentMarkdown, isJsonFile]);
 
   const handleEditorChange = React.useCallback(
     (newBody: string) => {
-      const fullDoc = serializeDocument(parsed.frontmatter, newBody);
+      const fullDoc = isJsonFile ? newBody : serializeDocument(parsed.frontmatter, newBody);
       setCurrentMarkdown(fullDoc);
       if (activeTabPath) {
         setTabDirty(activeTabPath, true);
       }
     },
-    [parsed.frontmatter, activeTabPath, setTabDirty],
+    [isJsonFile, parsed.frontmatter, activeTabPath, setTabDirty],
   );
 
   const handleSave = React.useCallback(async () => {
     if (!activeTabPath) return;
     await saveDocument({ path: activeTabPath, content: currentMarkdown });
-  }, [activeTabPath, currentMarkdown, saveDocument]);
+
+    if (isJsonFile && activeWorkspace?.rootPath) {
+      const flashcardsDir = getFlashcardsDir(activeWorkspace.rootPath);
+      if (activeTabPath.startsWith(`${flashcardsDir}/`)) {
+        try {
+          const parsedJson: unknown = JSON.parse(currentMarkdown);
+          const updatedList = normalizeList(parsedJson);
+          if (updatedList) {
+            const existing = useFlashcardStore.getState().lists;
+            const exists = existing.some((l) => l.id === updatedList.id);
+            const nextLists = exists
+              ? existing.map((l) => (l.id === updatedList.id ? updatedList : l))
+              : [...existing, updatedList];
+            useFlashcardStore.getState().hydrateLists(nextLists);
+          }
+        } catch {
+          // Allow saving invalid JSON drafts without crashing the flashcard store
+        }
+      }
+    }
+  }, [activeTabPath, currentMarkdown, saveDocument, isJsonFile, activeWorkspace?.rootPath]);
 
   // Expose save function to parent / shortcut listener
   React.useEffect(() => {
@@ -57,6 +84,24 @@ export function EditorContainer({ onSaveTrigger }: { readonly onSaveTrigger?: (s
   }, [onSaveTrigger, handleSave]);
 
   if (!activeWorkspace) {
+    if (isJsonFile) {
+      return (
+        <div className="flex h-full flex-col overflow-hidden bg-background">
+          <ScrollArea className="h-full w-full bg-muted/10">
+            <div className="px-8 py-6">
+              <SourceCodeEditor
+                key={`json-${activeTabPath}`}
+                value={currentMarkdown}
+                language="json"
+                onChange={handleEditorChange}
+                placeholder="Edit JSON..."
+              />
+            </div>
+          </ScrollArea>
+        </div>
+      );
+    }
+
     return (
       <div className="flex h-full flex-col items-center justify-center p-8 text-center text-muted-foreground">
         <FolderOpen className="mb-3 h-10 w-10 stroke-1 opacity-50" />
@@ -73,6 +118,24 @@ export function EditorContainer({ onSaveTrigger }: { readonly onSaveTrigger?: (s
   }
 
   if (!activeTabPath) {
+    if (isJsonFile) {
+      return (
+        <div className="flex h-full flex-col overflow-hidden bg-background">
+          <ScrollArea className="h-full w-full bg-muted/10">
+            <div className="px-8 py-6">
+              <SourceCodeEditor
+                key={`json-${activeTabPath}`}
+                value={currentMarkdown}
+                language="json"
+                onChange={handleEditorChange}
+                placeholder="Edit JSON..."
+              />
+            </div>
+          </ScrollArea>
+        </div>
+      );
+    }
+
     return (
       <div className="flex h-full flex-col items-center justify-center p-8 text-center text-muted-foreground">
         <FileEdit className="mb-3 h-10 w-10 stroke-1 opacity-50" />
@@ -83,9 +146,45 @@ export function EditorContainer({ onSaveTrigger }: { readonly onSaveTrigger?: (s
   }
 
   if (isLoading || hydratedPath !== activeTabPath) {
+    if (isJsonFile) {
+      return (
+        <div className="flex h-full flex-col overflow-hidden bg-background">
+          <ScrollArea className="h-full w-full bg-muted/10">
+            <div className="px-8 py-6">
+              <SourceCodeEditor
+                key={`json-${activeTabPath}`}
+                value={currentMarkdown}
+                language="json"
+                onChange={handleEditorChange}
+                placeholder="Edit JSON..."
+              />
+            </div>
+          </ScrollArea>
+        </div>
+      );
+    }
+
     return (
       <div className="flex h-full items-center justify-center p-8 text-xs text-muted-foreground">
         Loading document...
+      </div>
+    );
+  }
+
+  if (isJsonFile) {
+    return (
+      <div className="flex h-full flex-col overflow-hidden bg-background">
+        <ScrollArea className="h-full w-full bg-muted/10">
+          <div className="px-8 py-6">
+            <SourceCodeEditor
+              key={`json-${activeTabPath}`}
+              value={currentMarkdown}
+              language="json"
+              onChange={handleEditorChange}
+              placeholder="Edit JSON..."
+            />
+          </div>
+        </ScrollArea>
       </div>
     );
   }
