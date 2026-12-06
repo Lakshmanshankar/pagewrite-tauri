@@ -83,10 +83,10 @@ fn read_dir_recursive(dir: &Path, depth: usize) -> Result<Vec<FileEntry>, Comman
                 .map(|s| s.to_lowercase())
         };
 
-        // Filter files to markdown/mdx
+        // Filter files to markdown/mdx/json
         if !is_dir {
             match extension.as_deref() {
-                Some("md") | Some("mdx") | Some("markdown") => {}
+                Some("md") | Some("mdx") | Some("markdown") | Some("json") => {}
                 _ => continue,
             }
         }

@@ -13,6 +13,7 @@ let
     dbus
     librsvg
     libx11
+    xz
   ];
 in
 pkgs.mkShell {
